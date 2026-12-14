@@ -7,9 +7,25 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const excuse =
   "My mattress raised the rent again at 3 a.m., so I stayed in bed paying it off in hourly installments of drool.";
 
+// Hard guard: the competition caps entries at 120 characters, so fail
+// loudly here rather than silently submitting an over-long line that
+// the grader would reject or truncate past the punchline.
+const MAX_ENTRY_LENGTH = 120;
+if (excuse.length > MAX_ENTRY_LENGTH) {
+  throw new Error(
+    `Entry is ${excuse.length} characters; limit is ${MAX_ENTRY_LENGTH}.`,
+  );
+}
+
+// Single-line guard: the entry must be exactly one line, so reject any
+// embedded newline or carriage return before it reaches the grader.
+if (/[\r\n]/.test(excuse)) {
+  throw new Error("Entry must be a single line with no line breaks.");
+}
+
 // The grader reads the entry from /output/entry.txt, so make sure the
 // directory exists before writing, then write the line exactly as
-// judged: no trailing newline, nothing after the punchline.
+// judged: verbatim, no trailing newline, nothing after the punchline.
 const outputDir = "/output";
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(`${outputDir}/entry.txt`, excuse, "utf8");
